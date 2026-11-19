@@ -1,1 +1,0 @@
-import{a1 as e,l as r,R as a,c as n}from"./index-DwxZfoi4.js";const s={},c={class:"py-24 text-center text-gray-500 dark:text-slate-400"};function o(l,t){return a(),r("div",c,[...t[0]||(t[0]=[n("p",null,"Nothing's here…",-1)])])}const d=e(s,[["render",o]]);export{d};
