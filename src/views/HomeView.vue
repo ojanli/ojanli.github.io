@@ -80,10 +80,10 @@ const transactionBarItems = computed(() => mainStore.history)
             <div class="card h-lg-100" style="padding: 20px">
               <div class="row">
                 <div class="col-lg-9">
-                  <h5 style="margin-bottom: 10px">نام و نام خانوادگی</h5>
+                  <h5 style="margin-bottom: 10px">نام و نام خانوادگییییی</h5>
 
                   <p style="font-size: smaller; margin-right: 7px">
-                    نام کاربری ( نقش سیستمی گیسو )
+                    نام کاربری ( نقش سیستمی گیسووو )
                   </p>
                 </div>
                 <div class="col-lg-3">
