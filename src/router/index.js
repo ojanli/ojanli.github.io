@@ -1,8 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
-import Style from '@/views/StyleView.vue'
 import Home from '@/views/HomeView.vue'
 import Landing from '@/views/LandingView.vue'
-import MyLifeDashboard from '@/projects/mylife/views/MyLifeDashboard.vue'
+import MyLifeView from '@/projects/mylife/views/MyLifeView.vue'
 
 const routes = [
   {
@@ -18,7 +17,7 @@ const routes = [
   {
     path: '/mylife',
     name: 'mylife',
-    component: MyLifeDashboard,
+    component: MyLifeView,
     meta: { title: 'MyLife' },
   },
   {
@@ -101,7 +100,9 @@ const router = createRouter({
   history: createWebHashHistory(),
   routes,
   scrollBehavior(to, from, savedPosition) {
-    return savedPosition || { top: 0 }
+    if (savedPosition) return savedPosition
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    return { top: 0 }
   },
 })
 

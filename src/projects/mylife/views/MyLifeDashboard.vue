@@ -1,28 +1,34 @@
 <script setup>
 import { computed, ref } from 'vue'
+import LanguageToggle from '@/components/LanguageToggle.vue'
+import { direction, language, t } from '../services/locale.js'
 
-const dateLabel = computed(() =>
-  new Intl.DateTimeFormat('fa-IR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date()),
-)
+const props = defineProps({
+  username: {
+    type: String,
+    required: true,
+  },
+})
+
+const emit = defineEmits(['logout'])
+
+const dateLabel = computed(() => new Intl.DateTimeFormat(language.value === 'fa' ? 'fa-IR-u-ca-persian' : 'en-US', {
+  weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+}).format(new Date()))
 
 const tasks = ref([
-  { id: 1, title: '۱۰ دقیقه تحرک', time: '08:30', done: true },
-  { id: 2, title: 'مطالعه روزانه', time: '18:00', done: false },
+  { id: 1, titleKey: 'mylife.sample.task.movement', time: '08:30', done: true },
+  { id: 2, titleKey: 'mylife.sample.task.reading', time: '18:00', done: false },
 ])
 const newTaskTitle = ref('')
 const selectedMood = ref('')
 const gratitudeText = ref('')
-const gratitudeEntries = ref(['برای یک شروع آرام در امروز'])
+const gratitudeEntries = ref([{ key: 'mylife.sample.gratitude' }])
 
 const moods = [
-  { value: 'great', emoji: '😊', label: 'خوب' },
-  { value: 'okay', emoji: '😐', label: 'معمولی' },
-  { value: 'low', emoji: '😔', label: 'کم‌انرژی' },
+  { value: 'great', emoji: '😊', label: 'mylife.mood.great' },
+  { value: 'okay', emoji: '😐', label: 'mylife.mood.okay' },
+  { value: 'low', emoji: '😔', label: 'mylife.mood.low' },
 ]
 
 const addTask = () => {
@@ -32,7 +38,7 @@ const addTask = () => {
   tasks.value.push({
     id: Date.now(),
     title,
-    time: 'بدون زمان',
+    timeKey: 'mylife.task.untimed',
     done: false,
   })
   newTaskTitle.value = ''
@@ -42,141 +48,141 @@ const addGratitude = () => {
   const entry = gratitudeText.value.trim()
   if (!entry) return
 
-  gratitudeEntries.value.unshift(entry)
+  gratitudeEntries.value.unshift({ text: entry })
   gratitudeText.value = ''
 }
 </script>
 
 <template>
-  <main id="dashboard" class="mylife" dir="rtl">
+  <main id="dashboard" class="mylife" :dir="direction" :lang="language">
     <aside class="sidebar">
-      <RouterLink class="brand" to="/mylife" aria-label="مای‌لایف، خانه">mylife<span>.</span></RouterLink>
-      <p class="sidebar-caption">فضای رشد شخصی</p>
+      <RouterLink class="brand" to="/mylife" :aria-label="t('mylife.home.label')">mylife<span>.</span></RouterLink>
+      <p class="sidebar-caption">{{ t('mylife.caption') }}</p>
 
-      <nav class="side-nav" aria-label="منوی مای‌لایف">
-        <a class="nav-link active" href="#dashboard"><span>⌂</span> نمای امروز</a>
-        <a class="nav-link" href="#goals"><span>◎</span> هدف‌ها</a>
-        <a class="nav-link" href="#planner"><span>▤</span> برنامه روزانه</a>
-        <a class="nav-link" href="#habits"><span>↗</span> عادت‌ها</a>
-        <a class="nav-link" href="#reflections"><span>♡</span> حال خوب</a>
-        <a class="nav-link" href="#reading"><span>▧</span> کتاب‌خوانی</a>
-        <a class="nav-link" href="#reports"><span>◷</span> مرور پیشرفت</a>
+      <nav class="side-nav" :aria-label="t('mylife.nav.label')">
+        <RouterLink class="nav-link active" :to="{ path: '/mylife', hash: '#dashboard' }"><span>⌂</span> {{ t('mylife.nav.today') }}</RouterLink>
+        <RouterLink class="nav-link" :to="{ path: '/mylife', hash: '#goals' }"><span>◎</span> {{ t('mylife.nav.goals') }}</RouterLink>
+        <RouterLink class="nav-link" :to="{ path: '/mylife', hash: '#planner' }"><span>▤</span> {{ t('mylife.nav.planner') }}</RouterLink>
+        <RouterLink class="nav-link" :to="{ path: '/mylife', hash: '#habits' }"><span>↗</span> {{ t('mylife.nav.habits') }}</RouterLink>
+        <RouterLink class="nav-link" :to="{ path: '/mylife', hash: '#reflections' }"><span>♡</span> {{ t('mylife.nav.mood') }}</RouterLink>
+        <RouterLink class="nav-link" :to="{ path: '/mylife', hash: '#reading' }"><span>▧</span> {{ t('mylife.nav.reading') }}</RouterLink>
+        <RouterLink class="nav-link" :to="{ path: '/mylife', hash: '#reports' }"><span>◷</span> {{ t('mylife.nav.reports') }}</RouterLink>
       </nav>
 
       <div class="sidebar-note">
         <span class="note-mark">✳</span>
-        <p>آرام و پیوسته<br />رو به جلو.</p>
+        <p>{{ t('mylife.note') }}</p>
       </div>
 
-      <RouterLink class="home-link" to="/">← همه پروژه‌ها</RouterLink>
+      <RouterLink class="home-link" to="/">{{ t('mylife.allProjects') }}</RouterLink>
     </aside>
 
     <section class="main-content">
       <header class="topbar">
         <div class="date-label">{{ dateLabel }}</div>
-        <div class="profile-chip"><span class="avatar">گ</span><span>فضای شخصی</span></div>
+        <div class="profile-chip"><LanguageToggle /><span class="avatar">{{ props.username.slice(0, 1).toUpperCase() }}</span><span>{{ props.username }}</span><button class="logout-button" type="button" @click="emit('logout')">{{ t('mylife.logout') }}</button></div>
       </header>
 
       <div class="content-wrap">
         <section class="welcome">
           <div>
-            <p class="eyebrow">یک قدم کوچک هم ارزشمند است</p>
-            <h1>سلام، گیسو <span>☀</span></h1>
-            <p class="welcome-copy">امروز دوست داری روی چه چیزی تمرکز کنی؟</p>
+            <p class="eyebrow">{{ t('mylife.eyebrow') }}</p>
+            <h1>{{ t('mylife.greeting') }}، {{ props.username }} <span>☀</span></h1>
+            <p class="welcome-copy">{{ t('mylife.focus') }}</p>
           </div>
-          <div class="day-count"><strong>{{ tasks.filter((task) => task.done).length }}</strong><span>از {{ tasks.length }} کار امروز انجام شده</span></div>
+          <div class="day-count"><strong>{{ tasks.filter((task) => task.done).length }}</strong><span>{{ t('mylife.doneOf', { done: tasks.filter((task) => task.done).length, total: tasks.length }) }}</span></div>
         </section>
 
         <section class="dashboard-grid">
           <article id="planner" class="panel planner-panel">
             <div class="panel-heading">
-              <div><p class="eyebrow">قدم‌های امروز</p><h2>برنامه روزانه</h2></div>
+              <div><p class="eyebrow">{{ t('mylife.planner.eyebrow') }}</p><h2>{{ t('mylife.planner.title') }}</h2></div>
               <span class="soft-icon">☼</span>
             </div>
             <div class="task-list">
               <label v-for="task in tasks" :key="task.id" class="task-row" :class="{ completed: task.done }">
                 <input v-model="task.done" type="checkbox" />
-                <span class="task-title">{{ task.title }}</span>
-                <span class="task-time">{{ task.time }}</span>
+                <span class="task-title">{{ task.titleKey ? t(task.titleKey) : task.title }}</span>
+                <span class="task-time">{{ task.timeKey ? t(task.timeKey) : task.time }}</span>
               </label>
             </div>
             <form class="add-form" @submit.prevent="addTask">
-              <input v-model="newTaskTitle" aria-label="عنوان کار جدید" placeholder="یک کار کوچک اضافه کن..." />
-              <button type="submit" aria-label="افزودن کار">+</button>
+              <input v-model="newTaskTitle" :aria-label="t('mylife.task.new.aria')" :placeholder="t('mylife.task.new.placeholder')" />
+              <button type="submit" :aria-label="t('mylife.task.add')">+</button>
             </form>
           </article>
 
           <article id="goals" class="panel goals-panel">
             <div class="panel-heading">
-              <div><p class="eyebrow">در مسیر خودت</p><h2>هدف‌های این ماه</h2></div>
-              <a class="text-link" href="#reports">مرور هدف‌ها</a>
+              <div><p class="eyebrow">{{ t('mylife.goals.eyebrow') }}</p><h2>{{ t('mylife.goals.title') }}</h2></div>
+              <RouterLink class="text-link" :to="{ path: '/mylife', hash: '#reports' }">{{ t('mylife.goals.review') }}</RouterLink>
             </div>
             <div class="goal-item">
-              <div class="goal-copy"><span class="goal-dot olive"></span><div><strong>تندرستی بیشتر</strong><small>۸ روز از این ماه</small></div><b>۶۰٪</b></div>
+              <div class="goal-copy"><span class="goal-dot olive"></span><div><strong>{{ t('mylife.goal.wellness') }}</strong><small>{{ t('mylife.goal.days') }}</small></div><b>60%</b></div>
               <div class="progress-track"><span style="width: 60%"></span></div>
             </div>
             <div class="goal-item">
-              <div class="goal-copy"><span class="goal-dot sand"></span><div><strong>یادگیری پیوسته</strong><small>۵ جلسه مطالعه</small></div><b>۳۵٪</b></div>
+              <div class="goal-copy"><span class="goal-dot sand"></span><div><strong>{{ t('mylife.goal.learning') }}</strong><small>{{ t('mylife.goal.sessions') }}</small></div><b>35%</b></div>
               <div class="progress-track"><span class="sand-progress" style="width: 35%"></span></div>
             </div>
-            <a class="add-goal" href="#goals">+ ساخت هدف جدید</a>
+            <RouterLink class="add-goal" :to="{ path: '/mylife', hash: '#goals' }">{{ t('mylife.goal.add') }}</RouterLink>
           </article>
 
           <article id="habits" class="panel habits-panel">
             <div class="panel-heading">
-              <div><p class="eyebrow">تداوم‌های کوچک</p><h2>عادت‌های امروز</h2></div>
+              <div><p class="eyebrow">{{ t('mylife.habits.eyebrow') }}</p><h2>{{ t('mylife.habits.title') }}</h2></div>
               <span class="soft-icon">↗</span>
             </div>
-            <div class="habit-row"><span class="habit-symbol water">◒</span><div><strong>نوشیدن آب</strong><small>۴ از ۸ لیوان</small></div><div class="water-dots" aria-label="۴ از ۸ لیوان"><i v-for="n in 8" :key="n" :class="{ filled: n <= 4 }"></i></div></div>
-            <div class="habit-row"><span class="habit-symbol move">↗</span><div><strong>تحرک روزانه</strong><small>۱۰ دقیقه از ۱۵ دقیقه</small></div><div class="mini-ring">۶۷٪</div></div>
+            <div class="habit-row"><span class="habit-symbol water">◒</span><div><strong>{{ t('mylife.habit.water') }}</strong><small>{{ t('mylife.habit.glasses') }}</small></div><div class="water-dots" :aria-label="t('mylife.habit.water.aria')"><i v-for="n in 8" :key="n" :class="{ filled: n <= 4 }"></i></div></div>
+            <div class="habit-row"><span class="habit-symbol move">↗</span><div><strong>{{ t('mylife.habit.movement') }}</strong><small>{{ t('mylife.habit.minutes') }}</small></div><div class="mini-ring">67%</div></div>
           </article>
 
           <article id="reflections" class="panel mood-panel">
             <div class="panel-heading">
-              <div><p class="eyebrow">یک مکث کوتاه</p><h2>حال امروزت چطوره؟</h2></div>
+              <div><p class="eyebrow">{{ t('mylife.mood.eyebrow') }}</p><h2>{{ t('mylife.mood.title') }}</h2></div>
               <span class="soft-icon">♡</span>
             </div>
             <div class="mood-options">
               <button v-for="mood in moods" :key="mood.value" type="button" :class="{ chosen: selectedMood === mood.value }" @click="selectedMood = mood.value">
-                <span>{{ mood.emoji }}</span>{{ mood.label }}
+                <span>{{ mood.emoji }}</span>{{ t(mood.label) }}
               </button>
             </div>
-            <p class="mood-hint">{{ selectedMood ? 'حالت برای امروز ثبت شد.' : 'بدون قضاوت، فقط حال خودت را ثبت کن.' }}</p>
+            <p class="mood-hint">{{ t(selectedMood ? 'mylife.mood.saved' : 'mylife.mood.prompt') }}</p>
           </article>
 
           <article class="panel gratitude-panel">
             <div class="panel-heading">
-              <div><p class="eyebrow">چیزهای کوچک و خوب</p><h2>سپاسگزاری</h2></div>
+              <div><p class="eyebrow">{{ t('mylife.gratitude.eyebrow') }}</p><h2>{{ t('mylife.gratitude.title') }}</h2></div>
               <span class="soft-icon">✳</span>
             </div>
             <form class="gratitude-form" @submit.prevent="addGratitude">
-              <input v-model="gratitudeText" aria-label="یک مورد برای سپاسگزاری" placeholder="امروز بابت چه چیزی سپاسگزاری؟" />
-              <button type="submit">ثبت</button>
+              <input v-model="gratitudeText" :aria-label="t('mylife.gratitude.aria')" :placeholder="t('mylife.gratitude.placeholder')" />
+              <button type="submit">{{ t('mylife.gratitude.add') }}</button>
             </form>
-            <ul class="gratitude-list"><li v-for="(entry, index) in gratitudeEntries" :key="`${entry}-${index}`">{{ entry }}</li></ul>
+            <ul class="gratitude-list"><li v-for="(entry, index) in gratitudeEntries" :key="`${entry.key || entry.text}-${index}`">{{ entry.key ? t(entry.key) : entry.text }}</li></ul>
           </article>
 
           <article id="reading" class="panel reading-panel">
             <div class="panel-heading">
-              <div><p class="eyebrow">چند صفحه در هر روز</p><h2>کتاب‌خوانی</h2></div>
+              <div><p class="eyebrow">{{ t('mylife.reading.eyebrow') }}</p><h2>{{ t('mylife.reading.title') }}</h2></div>
               <span class="soft-icon">▧</span>
             </div>
-            <div class="book-info"><div class="book-cover">کتاب<br />این روزها</div><div><strong>کتاب در حال مطالعه</strong><small>برای شروع، کتابت را اضافه کن</small><a href="#reading">رفتن به کتاب‌ها ←</a></div></div>
+            <div class="book-info"><div class="book-cover">{{ t('mylife.reading.cover') }}</div><div><strong>{{ t('mylife.reading.current') }}</strong><small>{{ t('mylife.reading.empty') }}</small><RouterLink :to="{ path: '/mylife', hash: '#reading' }">{{ t('mylife.reading.link') }}</RouterLink></div></div>
           </article>
 
           <article id="reports" class="panel reflection-panel">
             <div class="panel-heading">
-              <div><p class="eyebrow">نگاهی به مسیر</p><h2>مرور این هفته</h2></div>
+              <div><p class="eyebrow">{{ t('mylife.report.eyebrow') }}</p><h2>{{ t('mylife.report.title') }}</h2></div>
               <span class="soft-icon">◷</span>
             </div>
-            <div class="week-bars" aria-label="نمودار نمونه فعالیت هفته">
-              <div v-for="(height, index) in [42, 68, 54, 82, 48, 74, 58]" :key="index" class="week-column"><span :style="{ height: `${height}%` }"></span><small>{{ ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'][index] }}</small></div>
+            <div class="week-bars" :aria-label="t('mylife.report.aria')">
+              <div v-for="(height, index) in [42, 68, 54, 82, 48, 74, 58]" :key="index" class="week-column"><span :style="{ height: `${height}%` }"></span><small>{{ (language === 'fa' ? ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'] : ['M', 'T', 'W', 'T', 'F', 'S', 'S'])[index] }}</small></div>
             </div>
-            <p class="report-note">پیشرفت با قدم‌های کوچک ساخته می‌شود.</p>
+            <p class="report-note">{{ t('mylife.report.note') }}</p>
           </article>
         </section>
 
-        <footer class="prototype-note">نسخه‌ی آغازین MyLife · اطلاعات این صفحه فعلاً آزمایشی است و پس از راه‌اندازی حساب کاربری ذخیره خواهد شد.</footer>
+        <footer class="prototype-note">{{ t('mylife.prototype') }}</footer>
       </div>
     </section>
   </main>
@@ -206,7 +212,7 @@ const addGratitude = () => {
   flex: 0 0 238px;
   flex-direction: column;
   padding: 29px 18px 20px;
-  border-left: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   background: #fbfaf7;
 }
 
@@ -229,6 +235,7 @@ const addGratitude = () => {
 .topbar { display: flex; height: 68px; align-items: center; justify-content: space-between; padding: 0 42px; border-bottom: 1px solid var(--line); background: rgba(251, 250, 247, 0.65); }
 .date-label { color: #818378; font-size: 11px; }
 .profile-chip { display: flex; align-items: center; gap: 9px; color: #72746a; font-size: 11px; }
+.logout-button { margin-inline-start: 7px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: #85877d; cursor: pointer; font: inherit; font-size: 10px; }
 .avatar { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #dedfd3; border-radius: 50%; background: #e9eadf; color: var(--olive-dark); font-size: 13px; }
 .content-wrap { width: min(100% - 84px, 1080px); margin: 0 auto; padding: 35px 0 20px; }
 .welcome { display: flex; align-items: flex-end; justify-content: space-between; margin: 0 0 25px; }
@@ -284,7 +291,7 @@ const addGratitude = () => {
 .mood-options button.chosen { border-color: #c7cbb7; background: #eff0e9; color: var(--olive-dark); }
 .mood-hint { margin: 12px 0 0; color: #a0a196; font-size: 9px; }
 .gratitude-list { display: grid; gap: 6px; margin: 12px 0 0; padding: 0; list-style: none; }
-.gratitude-list li { padding-right: 11px; border-right: 2px solid #c8c4a7; color: #76786e; font-size: 10px; line-height: 1.8; }
+.gratitude-list li { padding-inline-start: 11px; border-inline-start: 2px solid #c8c4a7; color: #76786e; font-size: 10px; line-height: 1.8; }
 .book-info { display: flex; align-items: center; gap: 13px; }
 .book-cover { display: grid; width: 49px; height: 65px; flex: 0 0 49px; place-content: center; border-radius: 2px 5px 5px 2px; background: #e9e6d8; color: #777b64; font-size: 8px; line-height: 1.8; text-align: center; box-shadow: inset -3px 0 #d8d4c3; }
 .book-info > div:last-child { display: grid; gap: 6px; }
@@ -305,7 +312,7 @@ const addGratitude = () => {
 
 @media (max-width: 700px) {
   .mylife { display: block; }
-  .sidebar { position: static; width: auto; height: auto; padding: 15px 18px 10px; border-left: 0; border-bottom: 1px solid var(--line); }
+  .sidebar { position: static; width: auto; height: auto; padding: 15px 18px 10px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
   .brand { font-size: 22px; }
   .sidebar-caption, .sidebar-note, .home-link { display: none; }
   .side-nav { display: flex; gap: 3px; margin-top: 10px; overflow-x: auto; padding-bottom: 3px; }

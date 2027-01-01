@@ -1,45 +1,47 @@
 <script setup>
+import LanguageToggle from '@/components/LanguageToggle.vue'
+import { direction, t } from '@/projects/mylife/services/locale.js'
+
 const projects = [
   {
     number: '01',
     name: 'TMS',
-    description: 'Task Management System',
-    status: 'Web App',
+    descriptionKey: 'landing.tms.description',
+    statusKey: 'landing.tms.status',
     to: '/tms',
   },
   {
     number: '02',
     name: 'MyLife',
-    description: 'Personal Growth Dashboard',
-    status: 'Coming soon',
+    descriptionKey: 'landing.mylife.description',
+    statusKey: 'landing.mylife.status',
     to: '/mylife',
   },
 ]
 </script>
 
 <template>
-  <main class="landing-page">
+  <main class="landing-page" :dir="direction" :lang="direction === 'rtl' ? 'fa' : 'en'">
     <div class="landing-shell">
       <header class="landing-header">
-        <RouterLink class="brand" to="/" aria-label="OJANLI home">OJANLI</RouterLink>
-        <nav aria-label="Main navigation">
-          <a href="#projects">Projects</a>
-          <a href="#about">About</a>
+        <RouterLink class="brand" to="/" aria-label="OJANLI">OJANLI</RouterLink>
+        <nav :aria-label="t('landing.nav.projects')">
+          <RouterLink to="/#projects">{{ t('landing.nav.projects') }}</RouterLink>
+          <RouterLink to="/#about">{{ t('landing.nav.about') }}</RouterLink>
         </nav>
+        <LanguageToggle />
       </header>
 
       <section id="about" class="hero" aria-labelledby="hero-title">
-        <p class="eyebrow">A PERSONAL WORKSPACE</p>
-        <h1 id="hero-title">A collection of things I build.</h1>
-        <p class="hero-copy">
-          Small projects, thoughtful experiments, and tools made along the way.
-        </p>
+        <p class="eyebrow">{{ t('landing.eyebrow') }}</p>
+        <h1 id="hero-title">{{ t('landing.title') }}</h1>
+        <p class="hero-copy">{{ t('landing.subtitle') }}</p>
       </section>
 
       <section id="projects" class="projects" aria-labelledby="projects-title">
         <div class="section-heading">
-          <h2 id="projects-title">Projects</h2>
-          <span>Selected work</span>
+          <h2 id="projects-title">{{ t('landing.projects') }}</h2>
+          <span>{{ t('landing.selected') }}</span>
         </div>
 
         <div class="project-grid">
@@ -50,24 +52,24 @@ const projects = [
             :to="project.to"
           >
             <div class="card-topline">
-              <span class="project-number">PROJECT {{ project.number }}</span>
-              <span class="project-status">{{ project.status }}</span>
+              <span class="project-number">{{ t('landing.project') }} {{ project.number }}</span>
+              <span class="project-status">{{ t(project.statusKey) }}</span>
             </div>
             <div class="card-content">
               <h3>{{ project.name }}</h3>
-              <p>{{ project.description }}</p>
+              <p>{{ t(project.descriptionKey) }}</p>
             </div>
             <span class="card-arrow" aria-hidden="true">↗</span>
           </RouterLink>
 
           <article class="project-card project-card-muted">
             <div class="card-topline">
-              <span class="project-number">PROJECT 03</span>
-              <span class="project-status">Coming soon</span>
+              <span class="project-number">{{ t('landing.project') }} 03</span>
+              <span class="project-status">{{ t('landing.soon') }}</span>
             </div>
             <div class="card-content">
-              <h3>More coming</h3>
-              <p>There’s always something new taking shape.</p>
+              <h3>{{ t('landing.more') }}</h3>
+              <p>{{ t('landing.more.description') }}</p>
             </div>
           </article>
         </div>
@@ -75,7 +77,7 @@ const projects = [
 
       <footer class="landing-footer">
         <span>OJANLI</span>
-        <span>Made with care.</span>
+        <span>{{ t('landing.footer') }}</span>
       </footer>
     </div>
   </main>
@@ -231,7 +233,7 @@ a.project-card:focus-visible {
 
 .card-arrow {
   position: absolute;
-  right: 22px;
+  inset-inline-end: 22px;
   bottom: 20px;
   color: #68734e;
   font-size: 18px;
