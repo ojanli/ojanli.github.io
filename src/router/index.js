@@ -1,17 +1,32 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import Style from '@/views/StyleView.vue'
 import Home from '@/views/HomeView.vue'
+import Landing from '@/views/LandingView.vue'
+import ComingSoon from '@/views/ComingSoonView.vue'
 
 const routes = [
   {
     path: '/',
+    name: 'landing',
+    component: Landing,
+    meta: { title: 'Projects' },
+  },
+  {
+    path: '/tms',
     redirect: '/dashboard',
+  },
+  {
+    path: '/mylife',
+    name: 'mylife-coming-soon',
+    component: ComingSoon,
+    props: { projectName: 'MyLife' },
+    meta: { title: 'MyLife' },
   },
   {
     // Document title tag
     // We combine it with defaultDocumentTitle set in `src/main.js` on router.afterEach hook
     meta: {
-      title: 'Dashboard',
+      title: 'TMS',
       breadcrumb: [],
     },
     path: '/dashboard',
