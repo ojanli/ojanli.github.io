@@ -2,7 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import Style from '@/views/StyleView.vue'
 import Home from '@/views/HomeView.vue'
 import Landing from '@/views/LandingView.vue'
-import ComingSoon from '@/views/ComingSoonView.vue'
+import MyLifeDashboard from '@/projects/mylife/views/MyLifeDashboard.vue'
 
 const routes = [
   {
@@ -17,9 +17,8 @@ const routes = [
   },
   {
     path: '/mylife',
-    name: 'mylife-coming-soon',
-    component: ComingSoon,
-    props: { projectName: 'MyLife' },
+    name: 'mylife',
+    component: MyLifeDashboard,
     meta: { title: 'MyLife' },
   },
   {
